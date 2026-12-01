@@ -41,6 +41,10 @@ public class SinisterElf extends Monster {
     /** Дальность стрельбы и дистанция, ближе которой эльф пятится. */
     public static final float SHOOT_RANGE = 16.0F;
     public static final float KEEP_DISTANCE = 6.0F;
+    /** Скорость отхода назад (как у пиглина-арбалетчика: strafe -0.75). */
+    public static final float RETREAT_SPEED = 0.75F;
+    /** Высота голоса: 1.0 = обычный, 1.5 = выше примерно на 7 полутонов (писклявый эльф). */
+    public static final float VOICE_PITCH = 1.55F;
 
     public SinisterElf(EntityType<? extends SinisterElf> type, Level level) {
         super(type, level);
@@ -82,6 +86,19 @@ public class SinisterElf extends Monster {
 
         this.playSound(SoundEvents.CROSSBOW_SHOOT, 1.0F, 1.0F / (this.getRandom().nextFloat() * 0.4F + 0.8F));
         serverLevel.addFreshEntity(arrow);
+    }
+
+    /** Звонкий голос: все звуки (речь, урон, смерть) выше на несколько тонов. */
+    @Override
+    public float getVoicePitch() {
+        return VOICE_PITCH + (this.getRandom().nextFloat() - this.getRandom().nextFloat()) * 0.1F;
+    }
+
+    /** При уроне: обычный вскрик и маленький колокольчик (бубенчик на шапке). */
+    @Override
+    protected void playHurtSound(DamageSource source) {
+        super.playHurtSound(source);
+        this.playSound(SoundEvents.NOTE_BLOCK_BELL.value(), 0.7F, 1.6F + this.getRandom().nextFloat() * 0.4F);
     }
 
     @Override
@@ -162,8 +179,14 @@ public class SinisterElf extends Monster {
             if (!sees || distSq > this.maxDistSq) {
                 this.elf.getNavigation().moveTo(target, this.speed);
             } else if (distSq < this.minDistSq) {
+                // Как у пиглина-арбалетчика (BackUpIfTooClose): пятимся спиной, лицом к цели.
+                // Тело каждый тик разворачиваем на игрока, поэтому направление отхода
+                // «от игрока» пересчитывается и при беге вокруг эльфа.
                 this.elf.getNavigation().stop();
-                this.elf.getMoveControl().strafe(-0.5F, 0.0F);
+                double dx = target.getX() - this.elf.getX();
+                double dz = target.getZ() - this.elf.getZ();
+                this.elf.setYRot((float) Math.toDegrees(Math.atan2(dz, dx)) - 90.0F);
+                this.elf.getMoveControl().strafe(-RETREAT_SPEED, 0.0F);
             } else {
                 this.elf.getNavigation().stop();
             }

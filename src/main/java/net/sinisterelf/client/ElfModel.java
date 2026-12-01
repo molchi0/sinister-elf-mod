@@ -15,9 +15,9 @@ import net.minecraft.util.Mth;
  */
 public class ElfModel extends EntityModel<ElfRenderState> {
     /** Наклон торса вперёд: горб. */
-    private static final float HUNCH = 0.5F;
+    private static final float HUNCH = 0.2F;
     /** Голова опущена и выдвинута вперёд. */
-    private static final float HEAD_DROOP = 0.3F;
+    private static final float HEAD_DROOP = 0.12F;
 
     private final ModelPart head;
     private final ModelPart body;
@@ -57,7 +57,7 @@ public class ElfModel extends EntityModel<ElfRenderState> {
                         .texOffs(60, 32).addBox(-8.0F, -7.0F, -0.5F, 2.0F, 2.0F, 1.0F)
                         .texOffs(32, 0).addBox(-4.5F, -10.0F, -4.5F, 9.0F, 2.0F, 9.0F)
                         .texOffs(70, 0).addBox(-3.0F, -13.0F, -3.0F, 6.0F, 3.0F, 6.0F),
-                PartPose.offset(0.0F, 9.5F, -3.2F));
+                PartPose.offset(0.0F, 8.7F, -1.5F));
         PartDefinition hatTip1 = head.addOrReplaceChild("hat_tip1",
                 CubeListBuilder.create()
                         .texOffs(96, 0).addBox(-2.0F, -4.0F, -2.0F, 4.0F, 4.0F, 4.0F),
@@ -74,7 +74,7 @@ public class ElfModel extends EntityModel<ElfRenderState> {
                 CubeListBuilder.create()
                         .texOffs(0, 16).addBox(-4.0F, -8.0F, -2.0F, 8.0F, 8.0F, 4.0F)
                         .texOffs(24, 16).addBox(-3.0F, -9.5F, 1.5F, 6.0F, 5.0F, 4.0F),
-                PartPose.offsetAndRotation(0.0F, 16.5F, 0.0F, 0.5F, 0.0F, 0.0F));
+                PartPose.offsetAndRotation(0.0F, 16.5F, 0.0F, HUNCH, 0.0F, 0.0F));
         PartDefinition skirt = body.addOrReplaceChild("skirt",
                 CubeListBuilder.create()
                         .texOffs(72, 16).addBox(-4.5F, 0.0F, -2.5F, 9.0F, 3.0F, 5.0F),
@@ -82,11 +82,11 @@ public class ElfModel extends EntityModel<ElfRenderState> {
         PartDefinition rightArm = root.addOrReplaceChild("right_arm",
                 CubeListBuilder.create()
                         .texOffs(48, 16).addBox(-1.5F, -1.0F, -1.5F, 3.0F, 9.0F, 3.0F),
-                PartPose.offset(-5.5F, 10.0F, -3.5F));
+                PartPose.offset(-5.5F, 9.3F, -1.7F));
         PartDefinition leftArm = root.addOrReplaceChild("left_arm",
                 CubeListBuilder.create()
                         .texOffs(60, 16).addBox(-1.5F, -1.0F, -1.5F, 3.0F, 9.0F, 3.0F),
-                PartPose.offset(5.5F, 10.0F, -3.5F));
+                PartPose.offset(5.5F, 9.3F, -1.7F));
         PartDefinition rightLeg = root.addOrReplaceChild("right_leg",
                 CubeListBuilder.create()
                         .texOffs(0, 32).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 8.0F, 4.0F),
@@ -112,7 +112,7 @@ public class ElfModel extends EntityModel<ElfRenderState> {
                         .texOffs(44, 48).addBox(-5.0F, -0.5F, -6.5F, 10.0F, 1.0F, 1.0F)
                         .texOffs(66, 48).addBox(-0.5F, -2.0F, -9.5F, 1.0F, 1.0F, 6.0F)
                         .texOffs(82, 48).addBox(-1.0F, -2.5F, -10.5F, 2.0F, 2.0F, 1.0F),
-                PartPose.offset(0.0F, 10.0F, -3.5F));
+                PartPose.offset(0.0F, 9.3F, -1.7F));
 
         return LayerDefinition.create(mesh, 128, 64);
     }
