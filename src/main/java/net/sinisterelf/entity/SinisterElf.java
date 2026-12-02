@@ -61,10 +61,22 @@ public class SinisterElf extends Monster {
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(1, new CrossbowShootGoal(this, 1.0D, SHOOT_RANGE, KEEP_DISTANCE));
-        this.goalSelector.addGoal(2, new WaterAvoidingRandomStrollGoal(this, 0.8D));
+        this.goalSelector.addGoal(2, new WaterAvoidingRandomStrollGoal(this, 0.8D) {
+            // Пока эльф едет на ком-то (крампус), он не гуляет: навигация там чужая.
+            @Override
+            public boolean canUse() {
+                return !SinisterElf.this.isPassenger() && super.canUse();
+            }
+
+            @Override
+            public boolean canContinueToUse() {
+                return !SinisterElf.this.isPassenger() && super.canContinueToUse();
+            }
+        });
         this.goalSelector.addGoal(3, new LookAtPlayerGoal(this, Player.class, 8.0F));
         this.goalSelector.addGoal(4, new RandomLookAroundGoal(this));
-        this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
+        // Как у разбойников: урон от другого эльфа (например, случайная стрела) не делает его целью.
+        this.targetSelector.addGoal(1, new HurtByTargetGoal(this, SinisterElf.class));
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
     }
 
@@ -86,6 +98,16 @@ public class SinisterElf extends Monster {
 
         this.playSound(SoundEvents.CROSSBOW_SHOOT, 1.0F, 1.0F / (this.getRandom().nextFloat() * 0.4F + 0.8F));
         serverLevel.addFreshEntity(arrow);
+    }
+
+    /** Свои не ранят своих: стрела другого эльфа не наносит урона и не поджигает. */
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (source.getEntity() instanceof SinisterElf) {
+            this.setRemainingFireTicks(0);
+            return false;
+        }
+        return super.hurtServer(level, source, amount);
     }
 
     /** Звонкий голос: все звуки (речь, урон, смерть) выше на несколько тонов. */
@@ -157,7 +179,9 @@ public class SinisterElf extends Monster {
         @Override
         public void stop() {
             this.elf.setAggressive(false);
-            this.elf.getNavigation().stop();
+            if (!this.elf.isPassenger()) {
+                this.elf.getNavigation().stop();
+            }
             this.chargeTicks = 0;
         }
 
@@ -176,7 +200,9 @@ public class SinisterElf extends Monster {
             boolean sees = this.elf.getSensing().hasLineOfSight(target);
             this.elf.getLookControl().setLookAt(target, 30.0F, 30.0F);
 
-            if (!sees || distSq > this.maxDistSq) {
+            if (this.elf.isPassenger()) {
+                // Едет на крампусе: у транспорта своя голова. Не двигаем и не пятимся, только стреляем.
+            } else if (!sees || distSq > this.maxDistSq) {
                 this.elf.getNavigation().moveTo(target, this.speed);
             } else if (distSq < this.minDistSq) {
                 // Как у пиглина-арбалетчика (BackUpIfTooClose): пятимся спиной, лицом к цели.
