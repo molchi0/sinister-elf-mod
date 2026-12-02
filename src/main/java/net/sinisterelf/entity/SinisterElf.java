@@ -41,8 +41,8 @@ public class SinisterElf extends Monster {
     /** Дальность стрельбы и дистанция, ближе которой эльф пятится. */
     public static final float SHOOT_RANGE = 16.0F;
     public static final float KEEP_DISTANCE = 6.0F;
-    /** Скорость отхода назад (как у пиглина-арбалетчика: strafe -0.75). */
-    public static final float RETREAT_SPEED = 0.75F;
+    /** Скорость отхода назад: доля от скорости ходьбы (0.6 = быстрый шаг назад; у обрыва он падает вниз). */
+    public static final float RETREAT_SPEED = 0.6F;
     /** Высота голоса: 1.0 = обычный, 1.5 = выше примерно на 7 полутонов (писклявый эльф). */
     public static final float VOICE_PITCH = 1.55F;
 
@@ -205,14 +205,21 @@ public class SinisterElf extends Monster {
             } else if (!sees || distSq > this.maxDistSq) {
                 this.elf.getNavigation().moveTo(target, this.speed);
             } else if (distSq < this.minDistSq) {
-                // Как у пиглина-арбалетчика (BackUpIfTooClose): пятимся спиной, лицом к цели.
-                // Тело каждый тик разворачиваем на игрока, поэтому направление отхода
-                // «от игрока» пересчитывается и при беге вокруг эльфа.
+                // Пятимся спиной, лицом к цели, и каждый тик пересчитываем «от игрока», так что
+                // отход работает при беге вокруг. Двигаем сами, а не через MoveControl.strafe:
+                // тот перед шагом проверяет «есть ли там пол» и у обрыва разворачивает эльфа
+                // вперёд, из-за чего он не мог упасть с блока.
                 this.elf.getNavigation().stop();
                 double dx = target.getX() - this.elf.getX();
                 double dz = target.getZ() - this.elf.getZ();
                 this.elf.setYRot((float) Math.toDegrees(Math.atan2(dz, dx)) - 90.0F);
-                this.elf.getMoveControl().strafe(-RETREAT_SPEED, 0.0F);
+                double len = Math.sqrt(dx * dx + dz * dz);
+                var motion = this.elf.getDeltaMovement();
+                // В падении (вертикальная скорость сильно отрицательная) не вмешиваемся: пусть летит как все.
+                if (len > 1.0E-4D && motion.y > -0.2D) {
+                    double v = this.elf.getAttributeValue(Attributes.MOVEMENT_SPEED) * RETREAT_SPEED;
+                    this.elf.setDeltaMovement(-dx / len * v, motion.y, -dz / len * v);
+                }
             } else {
                 this.elf.getNavigation().stop();
             }
