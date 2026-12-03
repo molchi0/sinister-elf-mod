@@ -41,8 +41,8 @@ public class SinisterElf extends Monster {
     /** Дальность стрельбы и дистанция, ближе которой эльф пятится. */
     public static final float SHOOT_RANGE = 16.0F;
     public static final float KEEP_DISTANCE = 6.0F;
-    /** Скорость отхода назад: доля от скорости ходьбы (0.6 = быстрый шаг назад; у обрыва он падает вниз). */
-    public static final float RETREAT_SPEED = 0.6F;
+    /** Скорость отхода назад: доля от скорости ходьбы (0.4; раньше было 0.6, то есть в 1,5 раза медленнее). У обрыва эльф падает вниз, перед блоком запрыгивает. */
+    public static final float RETREAT_SPEED = 0.4F;
     /** Высота голоса: 1.0 = обычный, 1.5 = выше примерно на 7 полутонов (писклявый эльф). */
     public static final float VOICE_PITCH = 1.55F;
 
@@ -219,6 +219,10 @@ public class SinisterElf extends Monster {
                 if (len > 1.0E-4D && motion.y > -0.2D) {
                     double v = this.elf.getAttributeValue(Attributes.MOVEMENT_SPEED) * RETREAT_SPEED;
                     this.elf.setDeltaMovement(-dx / len * v, motion.y, -dz / len * v);
+                }
+                // Упёрся в блок на пути отхода: запрыгивает на него (в воздухе флаг прыжка ничего не делает).
+                if (this.elf.horizontalCollision) {
+                    this.elf.getJumpControl().jump();
                 }
             } else {
                 this.elf.getNavigation().stop();
